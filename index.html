@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Histoire du Rubik's Cube</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .dynamic-island {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 50px;
+            padding: 12px 24px;
+            z-index: 1000;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .dynamic-island:hover {
+            padding: 20px 40px;
+            border-radius: 30px;
+        }
+
+        .cube-mini {
+            width: 30px;
+            height: 30px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 2px;
+            animation: rotateMini 4s infinite;
+        }
+
+        .cube-mini div {
+            background: var(--color);
+            border-radius: 2px;
+        }
+
+        @keyframes rotateMini {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+        }
+
+        .island-text {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        header {
+            text-align: center;
+            padding: 120px 20px 60px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 4em;
+            margin-bottom: 20px;
+            text-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            animation: fadeInDown 1s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cube-3d {
+            width: 150px;
+            height: 150px;
+            margin: 40px auto;
+            perspective: 1000px;
+        }
+
+        .cube-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotateCube 10s infinite linear;
+        }
+
+        @keyframes rotateCube {
+            0% { transform: rotateX(0deg) rotateY(0deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 5px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .cube-face div {
+            border-radius: 5px;
+        }
+
+        .front { transform: translateZ(75px); }
+        .back { transform: rotateY(180deg) translateZ(75px); }
+        .right { transform: rotateY(90deg) translateZ(75px); }
+        .left { transform: rotateY(-90deg) translateZ(75px); }
+        .top { transform: rotateX(90deg) translateZ(75px); }
+        .bottom { transform: rotateX(-90deg) translateZ(75px); }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 50px;
+            margin-bottom: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeIn 1s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            color: #fff;
+            text-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        p {
+            font-size: 1.2em;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .record-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            margin: 40px 0;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            transform: scale(1);
+            transition: transform 0.3s ease;
+        }
+
+        .record-box:hover {
+            transform: scale(1.05);
+        }
+
+        .record-time {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .grid-colors {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .color-box {
+            height: 80px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .color-box:hover {
+            transform: translateY(-5px) scale(1.1);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            margin-top: 60px;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5em; }
+            h2 { font-size: 2em; }
+            .section { padding: 30px 20px; }
+            .record-time { font-size: 3em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dynamic-island">
+        <div class="cube-mini">
+            <div style="--color: #ff0000;"></div>
+            <div style="--color: #00ff00;"></div>
+            <div style="--color: #0000ff;"></div>
+            <div style="--color: #ffff00;"></div>
+            <div style="--color: #ff8800;"></div>
+            <div style="--color: #ffffff;"></div>
+            <div style="--color: #ff0000;"></div>
+            <div style="--color: #00ff00;"></div>
+            <div style="--color: #0000ff;"></div>
+        </div>
+        <span class="island-text">Rubik's Cube Histoire</span>
+    </div>
+
+    <header>
+        <h1>🎲 L'Histoire du Rubik's Cube</h1>
+        <div class="cube-3d">
+            <div class="cube-container">
+                <div class="cube-face front">
+                    <div style="background: #ff0000;"></div>
+                    <div style="background: #ff0000;"></div>
+                    <div style="background: #ff0000;"></div>
+                    <div style="background: #ff0000;"></div>
+                    <div style="background: #ff0000;"></div>
+                    <div style="background: #ff0000;"></div>
+                    <div style="background: #ff0000;"></div>
+                    <div style="background: #ff0000;"></div>
+                    <div style="background: #ff0000;"></div>
+                </div>
+                <div class="cube-face back">
+                    <div style="background: #ff8800;"></div>
+                    <div style="background: #ff8800;"></div>
+                    <div style="background: #ff8800;"></div>
+                    <div style="background: #ff8800;"></div>
+                    <div style="background: #ff8800;"></div>
+                    <div style="background: #ff8800;"></div>
+                    <div style="background: #ff8800;"></div>
+                    <div style="background: #ff8800;"></div>
+                    <div style="background: #ff8800;"></div>
+                </div>
+                <div class="cube-face right">
+                    <div style="background: #0000ff;"></div>
+                    <div style="background: #0000ff;"></div>
+                    <div style="background: #0000ff;"></div>
+                    <div style="background: #0000ff;"></div>
+                    <div style="background: #0000ff;"></div>
+                    <div style="background: #0000ff;"></div>
+                    <div style="background: #0000ff;"></div>
+                    <div style="background: #0000ff;"></div>
+                    <div style="background: #0000ff;"></div>
+                </div>
+                <div class="cube-face left">
+                    <div style="background: #00ff00;"></div>
+                    <div style="background: #00ff00;"></div>
+                    <div style="background: #00ff00;"></div>
+                    <div style="background: #00ff00;"></div>
+                    <div style="background: #00ff00;"></div>
+                    <div style="background: #00ff00;"></div>
+                    <div style="background: #00ff00;"></div>
+                    <div style="background: #00ff00;"></div>
+                    <div style="background: #00ff00;"></div>
+                </div>
+                <div class="cube-face top">
+                    <div style="background: #ffffff;"></div>
+                    <div style="background: #ffffff;"></div>
+                    <div style="background: #ffffff;"></div>
+                    <div style="background: #ffffff;"></div>
+                    <div style="background: #ffffff;"></div>
+                    <div style="background: #ffffff;"></div>
+                    <div style="background: #ffffff;"></div>
+                    <div style="background: #ffffff;"></div>
+                    <div style="background: #ffffff;"></div>
+                </div>
+                <div class="cube-face bottom">
+                    <div style="background: #ffff00;"></div>
+                    <div style="background: #ffff00;"></div>
+                    <div style="background: #ffff00;"></div>
+                    <div style="background: #ffff00;"></div>
+                    <div style="background: #ffff00;"></div>
+                    <div style="background: #ffff00;"></div>
+                    <div style="background: #ffff00;"></div>
+                    <div style="background: #ffff00;"></div>
+                    <div style="background: #ffff00;"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="section">
+            <h2>🧩 La Naissance d'une Légende</h2>
+            <p>Le Rubik's Cube a été inventé en 1974 par Ernő Rubik, un professeur d'architecture hongrois. À l'origine, Rubik cherchait à créer un outil pédagogique pour aider ses étudiants à comprendre les concepts de géométrie tridimensionnelle et de mouvement spatial.</p>
+            <p>Le premier prototype était en bois et maintenu ensemble par des élastiques. Rubik lui-même a mis plus d'un mois à résoudre son propre puzzle la première fois ! Il a breveté son invention en 1975 sous le nom de "Cube magique".</p>
+        </div>
+
+        <div class="section">
+            <h2>🌟 Ernő Rubik : Le Créateur</h2>
+            <p>Né le 13 juillet 1944 à Budapest, en Hongrie, Ernő Rubik est un sculpteur, architecte et professeur d'université. Fils d'un ingénieur aéronautique et d'une poétesse, il a grandi dans un environnement créatif qui a nourri son esprit inventif.</p>
+            <p>Après avoir inventé son célèbre cube, Rubik est devenu l'un des inventeurs les plus riches de Hongrie. Il a reçu de nombreux prix internationaux et continue de promouvoir l'éducation STEM à travers le monde avec sa fondation.</p>
+            <div class="grid-colors">
+                <div class="color-box" style="background: #ff0000;"></div>
+                <div class="color-box" style="background: #00ff00;"></div>
+                <div class="color-box" style="background: #0000ff;"></div>
+                <div class="color-box" style="background: #ffff00;"></div>
+                <div class="color-box" style="background: #ff8800;"></div>
+                <div class="color-box" style="background: #ffffff;"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🚀 Le Phénomène Mondial</h2>
+            <p>En 1980, le cube a été commercialisé internationalement sous le nom de "Rubik's Cube" et est rapidement devenu un phénomène culturel. Plus de 350 millions d'exemplaires ont été vendus dans le monde, faisant du Rubik's Cube le jouet le plus vendu de tous les temps.</p>
+            <p>Le cube a inspiré des compétitions mondiales, des algorithmes mathématiques complexes, et même des œuvres d'art. En 2010, il a été intronisé au National Toy Hall of Fame aux États-Unis.</p>
+        </div>
+
+        <div class="record-box">
+            <h2>🏆 Record Personnel</h2>
+            <p style="font-size: 1.3em;">Ce site a été créé en l'honneur de</p>
+            <p style="font-size: 2em; font-weight: bold; margin: 20px 0;">Thibault Devarre</p>
+            <p style="font-size: 1.3em;">qui a réalisé son record personnel en 3x3 en</p>
+            <div class="record-time">28:38</div>
+            <p style="font-size: 1.2em;">Félicitations pour cette performance ! 🎉</p>
+        </div>
+
+        <div class="section">
+            <h2>🔢 Les Mathématiques du Cube</h2>
+            <p>Le Rubik's Cube possède 43 252 003 274 489 856 000 combinaisons possibles (plus de 43 quintillions !). Pourtant, grâce à l'algorithme de Dieu, chaque configuration peut être résolue en 20 mouvements maximum.</p>
+            <p>Cette découverte mathématique, prouvée en 2010, a nécessité 35 années de calculs par des ordinateurs puissants et représente l'une des plus grandes avancées dans la compréhension du cube.</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>✨ Site créé avec passion pour célébrer l'histoire du Rubik's Cube ✨</p>
+        <p style="margin-top: 10px; font-size: 0.9em;">Un hommage à Ernő Rubik et à tous les speedcubers du monde</p>
+    </footer>
+</body>
+</html>
